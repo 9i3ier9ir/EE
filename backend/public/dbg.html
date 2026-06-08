@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Backend Debug Login</title>
+  <style>body{font-family:sans-serif;padding:20px}label{display:block;margin-top:8px}#out{white-space:pre-wrap;margin-top:12px;background:#f6f6f6;padding:8px;border:1px solid #ddd}</style>
+</head>
+<body>
+  <h2>Backend Debug Login</h2>
+  <label>Username: <input id="user" value="testuser"></label>
+  <label>Password: <input id="pass" value="testpass" type="password"></label>
+  <button id="btn">Send /api/login</button>
+  <div id="out">Result will appear here</div>
+
+  <script>
+    document.getElementById('btn').addEventListener('click', async function(){
+      const u = document.getElementById('user').value;
+      const p = document.getElementById('pass').value;
+      const out = document.getElementById('out');
+      out.textContent = 'Sending...';
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: u, password: p }),
+          credentials: 'same-origin'
+        });
+        const text = await res.text();
+        out.textContent = `Status ${res.status}: ${text}`;
+      } catch(e) {
+        out.textContent = 'Fetch error: ' + e;
+        // send beacon via image to ensure request reaches server logs
+        try { new Image().src = '/_dbg?m=' + encodeURIComponent('fetch-error|' + e); } catch(e2) {}
+      }
+    });
+  </script>
+</body>
+</html>

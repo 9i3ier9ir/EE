@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backend API Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        input {
+            padding: 10px;
+            margin: 5px 0;
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            margin: 10px 5px 10px 0;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .output {
+            background-color: #f0f0f0;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .success {
+            color: green;
+        }
+        .error {
+            color: red;
+        }
+        .info {
+            color: blue;
+        }
+        h2 {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Backend API Test</h1>
+        
+        <h2>Test Account Credentials</h2>
+        <input type="text" id="username" placeholder="Username" value="testuser">
+        <input type="password" id="password" placeholder="Password" value="testpass">
+        
+        <h2>Actions</h2>
+        <button onclick="testSignup()">Sign Up</button>
+        <button onclick="testLogin()">Login</button>
+        <button onclick="testStatus()">Check Status</button>
+        <button onclick="clearOutput()">Clear Output</button>
+        
+        <div class="output" id="output">Output will appear here...</div>
+    </div>
+
+    <script>
+        let token = null;
+        let currentUsername = null;
+
+        function log(message, type = 'info') {
+            const output = document.getElementById('output');
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type === 'success' ? 'success' : type === 'error' ? 'error' : 'info';
+            output.innerHTML += `<span class="${className}">[${timestamp}] ${message}</span>\n`;
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function clearOutput() {
+            document.getElementById('output').innerHTML = '';
+        }
+
+        async function testStatus() {
+            try {
+                log('Testing backend status...', 'info');
+                const response = await fetch('/status');
+                const data = await response.json();
+                log(`✓ Status: ${JSON.stringify(data)}`, 'success');
+            } catch (error) {
+                log(`✗ Status Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testSignup() {
+            try {
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+
+                if (!username || !password) {
+                    log('✗ Username and password are required', 'error');
+                    return;
+                }
+
+                log(`Attempting signup with username: ${username}`, 'info');
+                
+                const response = await fetch('/api/signup', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    log(`✓ Signup successful: ${JSON.stringify(data)}`, 'success');
+                    log(`Response Status: ${response.status}`, 'info');
+                } else {
+                    log(`✗ Signup failed (${response.status}): ${JSON.stringify(data)}`, 'error');
+                }
+            } catch (error) {
+                log(`✗ Signup Error: ${error.message}`, 'error');
+                log(`Stack: ${error.stack}`, 'error');
+            }
+        }
+
+        async function testLogin() {
+            try {
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+
+                if (!username || !password) {
+                    log('✗ Username and password are required', 'error');
+                    return;
+                }
+
+                log(`Attempting login with username: ${username}`, 'info');
+                
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    token = data.token;
+                    currentUsername = data.username;
+                    log(`✓ Login successful!`, 'success');
+                    log(`Token: ${token}`, 'success');
+                    log(`Username: ${data.username}`, 'success');
+                    log(`Full Response: ${JSON.stringify(data)}`, 'info');
+                } else {
+                    log(`✗ Login failed (${response.status}): ${JSON.stringify(data)}`, 'error');
+                }
+            } catch (error) {
+                log(`✗ Login Error: ${error.message}`, 'error');
+                log(`Stack: ${error.stack}`, 'error');
+            }
+        }
+
+        // Test on load
+        window.addEventListener('load', () => {
+            log('Page loaded. Backend should be running on http://127.0.0.1:5000', 'info');
+            testStatus();
+        });
+    </script>
+</body>
+</html>
